@@ -39,5 +39,9 @@ public static class EventEndpoints
 
         app.MapGet("/api/events", (IEventQueries queries, CancellationToken ct) => queries.GetActiveAsync(ct))
             .RequireAuthorization(Policies.Dispatcher);
+
+        app.MapGet("/api/events/{id:guid}", async (Guid id, IEventQueries queries, CancellationToken ct) =>
+                await queries.GetDetailsAsync(id, ct) is { } details ? Results.Ok(details) : Results.NotFound())
+            .RequireAuthorization(Policies.Dispatcher);
     }
 }

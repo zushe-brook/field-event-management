@@ -39,4 +39,10 @@ public sealed class EfEventQueries(EventsDbContext db) : IEventQueries
             .ToListAsync(cancellationToken);
         return events.Select(EventSummary.From).ToList();
     }
+
+    public async Task<EventDetails?> GetDetailsAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var e = await db.Events.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        return e is null ? null : EventDetails.From(e);
+    }
 }
