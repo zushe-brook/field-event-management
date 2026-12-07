@@ -3,7 +3,7 @@
 Home assignment for a Level D software developer / team lead position.
 The full requirements are in [docs/assignment.md](docs/assignment.md) (Hebrew), transcribed from the original [docs/assignment.docx](docs/assignment.docx).
 
-Status: design complete ([architecture document](docs/architecture.md)). No code yet.
+Status: the end-to-end flow is implemented and tested (source → Agent → server → dispatcher screen in real time). The rest of the design is in the [architecture document](docs/architecture.md), with interfaces, stubs and `501` endpoints where the code stops.
 
 ## Stack
 
@@ -13,7 +13,45 @@ Status: design complete ([architecture document](docs/architecture.md)). No code
 
 ## How to run
 
-To be written once the projects exist.
+Requirements: Docker Desktop, the .NET 10 SDK and Node.js 22.
+
+1. Copy the secrets template and set every value (`.env` is ignored by git):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Start SQL Server (Docker), the API (`http://localhost:5063`) and the Agent (`http://localhost:5080`):
+
+   ```bash
+   scripts/run-dev.sh
+   ```
+
+3. In a second terminal, start the Angular client and open <http://localhost:4200>. Sign in as `dispatcher` with `DISPATCHER_PASSWORD` from `.env`.
+
+   ```bash
+   cd client && npm install && npm start
+   ```
+
+4. In a third terminal, send a signed event as a field source would. It appears on the dispatcher's screen without a reload; click it to see its history.
+
+   ```bash
+   scripts/send-event.sh "Pump pressure low" High
+   ```
+
+   To see the outbox at work, stop the API, send an event (the Agent still answers `202`), then start the API again: the event arrives on its own.
+
+Tests:
+
+```bash
+dotnet test
+```
+
+```bash
+cd client && npx ng test --watch=false
+```
+
+The integration tests start their own SQL Server with Testcontainers. If Docker's socket is not at `/var/run/docker.sock` (Docker Desktop on macOS without the default socket), set `DOCKER_HOST=unix://$HOME/.docker/run/docker.sock` first.
 
 ## Decisions
 
@@ -48,10 +86,15 @@ A short log of the project decisions. The full reasoning, with the alternatives 
 | 2026-12-07 | Tests with **xUnit** | The most common framework in modern .NET and the one Microsoft uses; parameterized tests make checking every pair of states simple. Rejected: NUnit, MSTest (both capable, less common in new projects). |
 | 2026-12-07 | Database tests run against a **real SQL Server in Docker** (Testcontainers) | Tests exercise what production uses, including the unique index that stops duplicates and real transactions. Rejected: EF Core's in-memory provider, which Microsoft advises against for testing because it enforces neither unique indexes nor transactions. |
 | 2026-12-07 | The schema is created with EF Core's **EnsureCreated** at startup, not with migrations | Keeps the assignment small: no migration files to generate and review, and the reviewers start the system with one command. Trade-off: EnsureCreated cannot evolve an existing database, so a real deployment would switch to EF Core migrations before the first schema change. |
+| 2026-12-07 | The client keeps the access token **in memory only** | A script injected into the page cannot read it from storage. Trade-off: a reload means signing in again, until refresh tokens are implemented ([Architecture 8.1](docs/architecture.md#81-users)). |
+| 2026-12-07 | The client calls the API through the Angular dev server's **proxy** | The browser sees one origin, so no CORS configuration is needed in the API. In production a reverse proxy plays the same role. |
+| 2026-12-07 | Local run: **SQL Server alone in Docker Compose**; the API and the Agent run with `dotnet run` from a script | One small Compose file, and the .NET projects run as developers debug them. Secrets come from a `.env` file that git ignores, passed as environment variables, never written to `appsettings`. Rejected for now: containers for the API and Agent (Dockerfiles to maintain, slower edit cycle). |
 
 ## AI tools used
 
-- Claude Code (Anthropic). It is used as a sparring partner: it proposes options with their trade-offs and asks questions, and each decision above is made by the candidate. Details of what was checked, changed or rejected will be added as the work goes on.
+- **Claude Code** (Anthropic) was used as a sparring partner and pair programmer. It proposed options with their trade-offs and asked questions; each decision in the table above was made by the candidate.
+- **How it was checked:** every behaviour was written test first (TDD, with separate red and green commits in the history), the database tests run against a real SQL Server, and the full flow was run by hand in a browser, including the API being down while an event was sent.
+- **What was changed or rejected:** the AI's first proposals were trimmed to the assignment's scope (for example, returning an assigned event to the queue was removed); package versions it picked that targeted .NET 11 were pinned back to .NET 10; a singleton holding an `HttpClient` (a captive dependency) was caught and fixed; the database setup was moved into a hosted service after the integration tests showed it never ran.
 
 ---
 

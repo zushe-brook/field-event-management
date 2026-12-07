@@ -481,6 +481,7 @@ Notifications are sent after the transaction commits. If sending fails, the even
 - **Access token:** a JWT valid for about 15 minutes, carrying the user ID and role.
 - **Refresh token:** stored server-side as a hash and revocable, so a user can be cut off within minutes.
 - **Sending:** the client's HTTP interceptor adds the token to every API call. SignalR sends it when the connection opens.
+- **Storage in the client:** the access token is kept in memory only, never in `localStorage`, so a script injected into the page cannot read it later. In this assignment, without refresh tokens, a page reload means signing in again; with refresh tokens, the refresh token would live in an `HttpOnly` cookie and restore the session.
 - **Production:** replacing the issuer with the organization's identity provider (Entra ID, Keycloak) is configuration, because the rest of the code only checks for a valid token with the right role.
 
 ### 8.2 Authorization

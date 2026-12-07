@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 client/node_modules/
 client/.angular/
 client/dist/
+
+# Agent outbox (local SQLite)
+outbox.db*
