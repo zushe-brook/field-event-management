@@ -23,7 +23,14 @@ This document covers the whole system at design level. One flow is implemented e
 3. The server saves it in the database.
 4. The dispatcher is notified in real time.
 
-Everything else exists as a skeleton: layers, interfaces and stubs, without full business logic.
+Everything else exists as a skeleton: layers, interfaces and stubs, without full business logic. The code is kept to the minimum the assignment requires:
+
+| Area | Implemented | Skeleton only |
+| --- | --- | --- |
+| Agent | HMAC check, outbox, forwarding with retries | Adapters other than the generic JSON one |
+| Server | Event intake with idempotency, the full state machine with unit tests, dispatcher login with a JWT | Assignment, transfer, claims, settings, presence and comments: interfaces, stub implementations and API endpoints that answer `501 Not Implemented` |
+| Notifications | SignalR to dispatchers | Web Push, refresh tokens, the escalation channel |
+| Client | Login and the dispatcher's live event list | The technician area |
 
 Each event carries a small amount of data (title, short description, source, location). The system moves short messages in real time; it does not process files or large volumes.
 
@@ -432,7 +439,7 @@ Events that the assignment requires "even when the browser is closed" (a new eve
 
 The payload carries the URL of the relevant screen, and the service worker's click handler opens it.
 
-### 7.5 End-to-end flow (implemented)
+### 7.5 End-to-end flow (implemented; the Web Push branch is designed, not implemented)
 
 ```mermaid
 sequenceDiagram
