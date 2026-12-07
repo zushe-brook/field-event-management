@@ -26,7 +26,6 @@ public class EventTransitionsTests
         var allowed = new HashSet<(EventStatus, EventStatus, Role)>
         {
             (EventStatus.New, EventStatus.Assigned, D),
-            (EventStatus.Assigned, EventStatus.New, D),
             (EventStatus.Assigned, EventStatus.Acknowledged, T),
             (EventStatus.Acknowledged, EventStatus.InProgress, T),
             (EventStatus.InProgress, EventStatus.WaitingForInfo, T),

@@ -120,6 +120,15 @@ public class FieldEventTests
     }
 
     [Fact]
+    public void An_event_never_returns_to_New()
+    {
+        var e = NewEvent();
+        e.Assign(Technician.UserId, Dispatcher, _clock);
+
+        Assert.Throws<InvalidTransitionException>(() => e.ChangeStatus(EventStatus.New, Dispatcher, _clock));
+    }
+
+    [Fact]
     public void Transfer_moves_the_event_to_another_technician_who_must_acknowledge()
     {
         var e = InProgressEvent();
@@ -137,18 +146,6 @@ public class FieldEventTests
         var e = InProgressEvent();
 
         Assert.Throws<InvalidOperationException>(() => e.Assign(Technician.UserId, Dispatcher, _clock));
-    }
-
-    [Fact]
-    public void Unassigning_returns_the_event_to_New_without_a_technician()
-    {
-        var e = NewEvent();
-        e.Assign(Technician.UserId, Dispatcher, _clock);
-
-        e.Unassign(Dispatcher, _clock);
-
-        Assert.Equal(EventStatus.New, e.Status);
-        Assert.Null(e.AssignedTechnicianId);
     }
 
     [Fact]

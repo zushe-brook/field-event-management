@@ -219,7 +219,6 @@ Why these states:
 stateDiagram-v2
     [*] --> New : event received
     New --> Assigned : dispatcher assigns / claim approved
-    Assigned --> New : dispatcher unassigns
     Assigned --> Acknowledged : technician
     Acknowledged --> InProgress : technician
     InProgress --> WaitingForInfo : technician

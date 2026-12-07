@@ -5,7 +5,6 @@ public enum HistoryType
     Received,
     StatusChanged,
     Assigned,
-    Unassigned,
     PriorityChanged,
 }
 

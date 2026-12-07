@@ -78,20 +78,10 @@ public sealed class FieldEvent
         Apply(EventStatus.Assigned, HistoryType.Assigned, details, actor, clock, note);
     }
 
-    /// <summary>Returns an assigned event to the queue, without a technician.</summary>
-    public void Unassign(Actor actor, TimeProvider clock, string? note = null)
-    {
-        EnsureAllowed(EventStatus.New, actor);
-
-        var details = new AssignmentDetails(AssignedTechnicianId, null);
-        AssignedTechnicianId = null;
-        Apply(EventStatus.New, HistoryType.Unassigned, details, actor, clock, note);
-    }
-
     public void ChangeStatus(EventStatus to, Actor actor, TimeProvider clock, string? note = null)
     {
-        if (to is EventStatus.Assigned or EventStatus.New)
-            throw new InvalidOperationException($"Use {(to == EventStatus.Assigned ? nameof(Assign) : nameof(Unassign))} to move an event to {to}.");
+        if (to == EventStatus.Assigned)
+            throw new InvalidOperationException($"Use {nameof(Assign)} to assign or transfer an event.");
 
         EnsureAllowed(to, actor);
         if (actor.Role == Role.Technician && actor.UserId != AssignedTechnicianId)

@@ -17,7 +17,6 @@ public static class EventTransitions
         var table = new Dictionary<(EventStatus, EventStatus), Role[]>
         {
             [(EventStatus.New, EventStatus.Assigned)] = dispatcher,
-            [(EventStatus.Assigned, EventStatus.New)] = dispatcher,
             [(EventStatus.Assigned, EventStatus.Acknowledged)] = technician,
             [(EventStatus.Acknowledged, EventStatus.InProgress)] = technician,
             [(EventStatus.InProgress, EventStatus.WaitingForInfo)] = technician,
