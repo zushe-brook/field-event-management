@@ -1,10 +1,19 @@
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { LoginResponse } from './models';
 
+/** Holds the access token in memory only: a page reload means a new login (refresh tokens are design only). */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  token(): string | null { throw new Error('Not implemented'); }
-  role(): string | null { throw new Error('Not implemented'); }
-  login(_userName: string, _password: string): Observable<LoginResponse> { throw new Error('Not implemented'); }
+  private readonly http = inject(HttpClient);
+  private readonly session = signal<LoginResponse | null>(null);
+
+  token(): string | null { return this.session()?.accessToken ?? null; }
+  role(): string | null { return this.session()?.role ?? null; }
+
+  login(userName: string, password: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>('/api/auth/login', { userName, password })
+      .pipe(tap(response => this.session.set(response)));
+  }
 }
