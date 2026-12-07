@@ -47,6 +47,7 @@ A short log of the project decisions. The full reasoning, with the alternatives 
 | 2026-12-07 | **.NET 10** (LTS), installed with Microsoft's official script into the home folder | Long-term support until 2028 and the version libraries target; the script needs no admin rights. Rejected: .NET 11 (short-term support, libraries may lag). |
 | 2026-12-07 | Tests with **xUnit** | The most common framework in modern .NET and the one Microsoft uses; parameterized tests make checking every pair of states simple. Rejected: NUnit, MSTest (both capable, less common in new projects). |
 | 2026-12-07 | Database tests run against a **real SQL Server in Docker** (Testcontainers) | Tests exercise what production uses, including the unique index that stops duplicates and real transactions. Rejected: EF Core's in-memory provider, which Microsoft advises against for testing because it enforces neither unique indexes nor transactions. |
+| 2026-12-07 | The schema is created with EF Core's **EnsureCreated** at startup, not with migrations | Keeps the assignment small: no migration files to generate and review, and the reviewers start the system with one command. Trade-off: EnsureCreated cannot evolve an existing database, so a real deployment would switch to EF Core migrations before the first schema change. |
 
 ## AI tools used
 

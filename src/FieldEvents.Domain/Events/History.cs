@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace FieldEvents.Domain.Events;
 
 public enum HistoryType
@@ -9,6 +11,10 @@ public enum HistoryType
 }
 
 /// <summary>Type-specific details of a history entry, stored as JSON. See docs/architecture.md, section 10.9.</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonDerivedType(typeof(StatusChangeDetails), "status")]
+[JsonDerivedType(typeof(AssignmentDetails), "assignment")]
+[JsonDerivedType(typeof(PriorityChangeDetails), "priority")]
 public abstract record HistoryDetails;
 
 public sealed record StatusChangeDetails(EventStatus From, EventStatus To) : HistoryDetails;

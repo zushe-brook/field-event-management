@@ -14,7 +14,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string DispatcherPassword = "Dispatcher-Test-1";
     public const string TechnicianPassword = "Technician-Test-1";
 
-    private readonly MsSqlContainer _sql = new MsSqlBuilder().WithImage("mcr.microsoft.com/mssql/server:2022-latest").Build();
+    private readonly MsSqlContainer _sql = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
 
     public async Task InitializeAsync() => await _sql.StartAsync();
 
