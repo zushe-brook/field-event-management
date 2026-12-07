@@ -42,6 +42,10 @@ A short log of the project decisions. The full reasoning, with the alternatives 
 | 2026-12-07 | **One Angular application** with lazy-loaded dispatcher and technician areas | [Architecture 10.14](docs/architecture.md#1014-one-angular-application-with-role-based-areas) |
 | 2026-12-07 | Events delivered late are **marked as delayed** | [Architecture 10.15](docs/architecture.md#1015-delayed-events-are-marked) |
 | 2026-12-07 | Bonus, technician offline mode (design only): IndexedDB, an offline command queue, conflicts settled by the state machine's rules | [Architecture 11](docs/architecture.md#11-bonus-technician-offline-mode) |
+| 2026-12-07 | Development by **TDD**: a failing test first, then the code that makes it pass, then refactoring | Every behaviour, the state machine above all, is backed by a test written before it, so the tests document the rules and protect against illegal transitions. |
+| 2026-12-07 | **.NET 10** (LTS), installed with Microsoft's official script into the home folder | Long-term support until 2028 and the version libraries target; the script needs no admin rights. Rejected: .NET 11 (short-term support, libraries may lag). |
+| 2026-12-07 | Tests with **xUnit** | The most common framework in modern .NET and the one Microsoft uses; parameterized tests make checking every pair of states simple. Rejected: NUnit, MSTest (both capable, less common in new projects). |
+| 2026-12-07 | Database tests run against a **real SQL Server in Docker** (Testcontainers) | Tests exercise what production uses, including the unique index that stops duplicates and real transactions. Rejected: EF Core's in-memory provider, which Microsoft advises against for testing because it enforces neither unique indexes nor transactions. |
 
 ## AI tools used
 

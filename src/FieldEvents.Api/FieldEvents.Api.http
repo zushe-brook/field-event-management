@@ -1,0 +1,6 @@
+@FieldEvents.Api_HostAddress = http://localhost:5063
+
+GET {{FieldEvents.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
