@@ -41,6 +41,7 @@ A short log of the project decisions. The full reasoning, with the alternatives 
 | 2026-12-07 | The Agent authenticates to the server with **HMAC**, like the sources | [Architecture 10.13](docs/architecture.md#1013-the-agent-authenticates-to-the-server-with-hmac) |
 | 2026-12-07 | **One Angular application** with lazy-loaded dispatcher and technician areas | [Architecture 10.14](docs/architecture.md#1014-one-angular-application-with-role-based-areas) |
 | 2026-12-07 | Events delivered late are **marked as delayed** | [Architecture 10.15](docs/architecture.md#1015-delayed-events-are-marked) |
+| 2026-12-07 | Bonus, technician offline mode (design only): IndexedDB, an offline command queue, conflicts settled by the state machine's rules | [Architecture 11](docs/architecture.md#11-bonus-technician-offline-mode) |
 
 ## AI tools used
 

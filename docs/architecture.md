@@ -669,7 +669,83 @@ The dispatcher's lists sort by priority and then by the source's time (`Occurred
 
 ## 11. Bonus: technician offline mode
 
-To be written after a separate design discussion.
+Design only; not implemented. The idea mirrors the Agent: a local queue of actions, sent when the connection returns.
+
+### 11.1 What is stored on the device, and how
+
+| Data | Why | Where |
+| --- | --- | --- |
+| The application files | So the app opens without a network | Service worker cache |
+| The technician's assigned events, with their history and comments | So the technician can see and work on them | IndexedDB |
+| A queue of actions performed offline | To send when the connection returns | IndexedDB |
+| The time of the last successful sync | To ask the server only for what changed since | IndexedDB |
+
+IndexedDB is a real database in the browser, with tables and indexes. It survives closing the browser and holds far more than `localStorage`, which stores only strings, has little space and blocks the page on every read and write.
+
+**Signing in without a network:** the 15-minute access token does not block offline work, because actions go into the queue instead of being sent. When the connection returns, the app first uses the refresh token. If that has expired too (after days offline), the technician signs in again, and the queue is kept and sent after sign-in.
+
+### 11.2 Which actions are allowed offline
+
+- **Allowed:** status changes and comments, only on events already assigned to the technician.
+- **Not allowed:** claiming an unassigned event, because only the server can decide who gets it.
+
+The UI shows that the app is offline and marks each queued action as "waiting to sync".
+
+### 11.3 Synchronization
+
+Offline actions are stored as **commands**, not as snapshots of state:
+
+```text
+{ id: "c-17", eventId: "e-42", type: "ChangeStatus",
+  expectedStatus: "Acknowledged", to: "InProgress",
+  performedAt: "2026-12-07T10:12:00Z", performedBy: "tech-7" }
+```
+
+When the connection returns:
+
+1. The commands are sent to the server one at a time, in the order they were performed.
+2. The server runs each one through the normal state machine, with the same role and assignment checks.
+3. Each command has a client-generated ID, used as an idempotency key, so a command sent twice runs once.
+4. Once the queue is empty, the client asks for everything that changed since the last sync and updates its local copy.
+
+The history records both times: when the action was performed in the field (`performedAt`) and when it reached the server. The dispatcher sees that work started at 10:12, even if the server heard about it at 11:00.
+
+**Why commands and not state:** a snapshot ("this is the event now") does not say what changed, so a dispatcher's change could be silently overwritten. A command states what the technician meant to do, so the server can check whether it still makes sense.
+
+Push notifications sent while the phone was offline are held by the browser's push service, within the TTL the server sets, and delivered when it reconnects.
+
+### 11.4 Conflicts
+
+Each command carries the status the technician saw when performing it. The server applies a domain rule:
+
+- **The transition is still valid from the current status:** the command runs.
+- **It is not:** the command is rejected and recorded as a conflict, and both the technician and the dispatcher are notified.
+
+| On the server | Offline, by the technician | Result |
+| --- | --- | --- |
+| The dispatcher changed the priority | Started work | No conflict: different fields, both changes kept |
+| The dispatcher transferred the event to another technician | Started work | Rejected; the technician is told the event was transferred |
+| The dispatcher cancelled the event | Resolved it | Rejected, but the work was really done: the comments are kept and the dispatcher is alerted to decide whether to reopen |
+| Nothing | Added a comment | Comments are append-only and never conflict |
+
+**Alternatives considered:**
+
+- **Last write wins, by timestamp:** simple, but it depends on the phone's clock and silently discards changes.
+- **The server always wins:** safe, but it throws away the technician's work even when there was no real conflict.
+- **Manual resolution of every conflict:** precise, but it loads the dispatcher with decisions the rules can make.
+
+**Why the domain rule:** the state machine already knows which transitions make sense, so most offline work goes through untouched. Only true conflicts reach people, and nothing is discarded silently.
+
+### 11.5 What would change in the system
+
+| Part | Change |
+| --- | --- |
+| Angular client | IndexedDB storage, an offline command queue, a sync service, offline and pending indicators |
+| Service worker | Caches the application files; replays the queue when the connection returns (Background Sync where supported, otherwise on reconnect or app start) |
+| Server API | An endpoint that accepts a batch of commands and returns per-command results; an endpoint for changes since a given time |
+| Domain | Commands carry the expected status; history stores `performedAt` alongside the server time |
+| Data model | A table of processed command IDs for idempotency; conflict records |
+| Dispatcher UI | A list of sync conflicts to review |
 
 ## 12. Open questions
 
