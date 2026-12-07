@@ -182,7 +182,7 @@ A background loop reads pending outbox rows and posts each one to the server:
 
 Each forward is signed with the Agent's own ID and secret, the same HMAC scheme the sources use (section 10.13). Each event carries an idempotency key, a GUID the Agent assigns when the event enters the outbox. The server stores it under a unique index, so a retry after a lost response is acknowledged without a second insert.
 
-Sent rows are kept for 24 hours for the duplicate check, then deleted.
+Sent rows are kept, so the duplicate check also covers late resends. Deleting old sent rows is left for later. Pending rows are forwarded strictly in order of arrival: if the oldest one must wait for a retry, the ones behind it wait too.
 
 Transport sits behind `IEventForwarder`. Today's implementation is HTTPS REST.
 
