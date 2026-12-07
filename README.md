@@ -33,7 +33,7 @@ A short log of the project decisions. The full reasoning, with the alternatives 
 | 2026-12-07 | Notifications: **SignalR** when connected, **Web Push** when not, email escalation in the future | [Architecture 10.6](docs/architecture.md#106-signalr-and-web-push-with-escalation-later) |
 | 2026-12-07 | Nine event states, two-step closing, transitions coded in the Domain layer | [Architecture 5](docs/architecture.md#5-event-state-machine) |
 | 2026-12-07 | Configurable claim policy, set by the dispatcher in a settings table | [Architecture 5.4](docs/architecture.md#54-claiming-unassigned-events) |
-| 2026-12-07 | Data model, sequential GUIDs, duplicates stopped at two levels | [Architecture 6](docs/architecture.md#6-data-model) |
+| 2026-12-07 | Data model, time-ordered GUIDs, duplicates stopped at two levels | [Architecture 6](docs/architecture.md#6-data-model) |
 | 2026-12-07 | Hybrid history table (columns plus JSON details) | [Architecture 10.9](docs/architecture.md#109-hybrid-history-table-maintainability-versus-efficiency) |
 | 2026-12-07 | Connection status in server memory behind `IPresenceTracker` | [Architecture 7.2](docs/architecture.md#72-how-the-server-knows-each-users-mode) |
 | 2026-12-07 | Sources defined in the Agent's configuration | [Architecture 10.11](docs/architecture.md#1011-sources-in-the-agents-configuration) |
